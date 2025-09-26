@@ -1,0 +1,166 @@
+---
+globs: *.ts,*.tsx
+description: TypeScript strict mode and type safety rules
+---
+
+# TypeScript Rules
+
+## Strict Mode Configuration
+- Enable `strict: true` in tsconfig.json
+- No implicit `any` types allowed
+- Strict null checks enabled
+- No unused locals/parameters
+- No implicit returns
+
+## Type Safety Requirements
+
+### Runtime Validation
+- Use Zod schemas for all external data validation
+- Validate API responses with runtime type checking
+- Type environment variables with validation
+- Validate user input at boundaries
+
+### API Contracts
+- Generate TypeScript types from OpenAPI specs
+- Use branded types for domain-specific values
+- Implement proper error types (Result/Either pattern)
+- Type all function parameters and return values
+
+### Component Props
+- Define explicit interfaces for all component props
+- Use generic types for reusable components
+- Implement proper prop validation
+- Use discriminated unions for variant props
+
+## Code Examples
+
+### ✅ Good: Strict Typing
+```typescript
+interface TimerConfig {
+  duration: number;
+  shortBreak: number;
+  longBreak: number;
+  autoStart: boolean;
+}
+
+interface TimerState {
+  isRunning: boolean;
+  timeRemaining: number;
+  phase: 'work' | 'shortBreak' | 'longBreak';
+}
+
+function createTimer(config: TimerConfig): TimerState {
+  return {
+    isRunning: false,
+    timeRemaining: config.duration * 60,
+    phase: 'work'
+  };
+}
+```
+
+### ✅ Good: Runtime Validation
+```typescript
+import { z } from 'zod';
+
+const TimerConfigSchema = z.object({
+  duration: z.number().min(1).max(60),
+  shortBreak: z.number().min(1).max(30),
+  longBreak: z.number().min(1).max(60),
+  autoStart: z.boolean()
+});
+
+type TimerConfig = z.infer<typeof TimerConfigSchema>;
+
+function validateConfig(data: unknown): TimerConfig {
+  return TimerConfigSchema.parse(data);
+}
+```
+
+### ✅ Good: Branded Types
+```typescript
+type Minutes = number & { readonly __brand: 'Minutes' };
+type Seconds = number & { readonly __brand: 'Seconds' };
+
+function createMinutes(value: number): Minutes {
+  if (value < 0 || value > 60) {
+    throw new Error('Minutes must be between 0 and 60');
+  }
+  return value as Minutes;
+}
+
+function minutesToSeconds(minutes: Minutes): Seconds {
+  return (minutes * 60) as Seconds;
+}
+```
+
+### ✅ Good: Discriminated Unions
+```typescript
+type TimerEvent = 
+  | { type: 'START'; timestamp: Date }
+  | { type: 'PAUSE'; timestamp: Date }
+  | { type: 'RESET'; timestamp: Date }
+  | { type: 'COMPLETE'; timestamp: Date; phase: 'work' | 'break' };
+
+function handleTimerEvent(event: TimerEvent) {
+  switch (event.type) {
+    case 'START':
+      // TypeScript knows event.timestamp exists
+      console.log(`Timer started at ${event.timestamp}`);
+      break;
+    case 'COMPLETE':
+      // TypeScript knows event.phase exists
+      console.log(`Timer completed ${event.phase} phase`);
+      break;
+  }
+}
+```
+
+### ❌ Bad: Any Types
+```typescript
+function processData(data: any): any {
+  return data.map((item: any) => item.value);
+}
+```
+
+### ✅ Good: Proper Generic Types
+```typescript
+interface ApiResponse<T> {
+  data: T;
+  status: number;
+  message: string;
+}
+
+async function fetchTimerConfig(): Promise<ApiResponse<TimerConfig>> {
+  const response = await fetch('/api/timer-config');
+  const data = await response.json();
+  return TimerConfigSchema.parse(data);
+}
+```
+
+## Environment Variables
+```typescript
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  API_URL: z.string().url(),
+  DATABASE_URL: z.string().url(),
+  PORT: z.string().transform(Number)
+});
+
+const env = envSchema.parse(process.env);
+```
+
+## Error Handling
+```typescript
+type Result<T, E = Error> = 
+  | { success: true; data: T }
+  | { success: false; error: E };
+
+function safeParse<T>(schema: z.ZodSchema<T>, data: unknown): Result<T> {
+  try {
+    const result = schema.parse(data);
+    return { success: true, data: result };
+  } catch (error) {
+    return { success: false, error: error as Error };
+  }
+}
+```

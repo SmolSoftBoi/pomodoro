@@ -1,0 +1,231 @@
+---
+alwaysApply: true
+description: Project structure and development workflow rules
+---
+
+# Project Structure Rules
+
+## Repository Structure
+```
+pomodoro/
+├── .cursor/                    # Cursor IDE configuration
+│   ├── commands/              # Custom commands
+│   └── rules/                 # Cursor rules (this directory)
+├── .specify/                  # Project specification system
+│   ├── memory/               # Project constitution and memory
+│   ├── templates/            # Specification templates
+│   └── scripts/             # Automation scripts
+├── src/                      # Source code
+│   ├── components/          # Reusable UI components
+│   ├── pages/               # Page components
+│   ├── hooks/               # Custom React hooks
+│   ├── utils/               # Utility functions
+│   ├── types/               # TypeScript type definitions
+│   └── styles/              # Global styles and design tokens
+├── tests/                    # Test files
+│   ├── unit/                # Unit tests
+│   ├── integration/         # Integration tests
+│   ├── e2e/                # End-to-end tests
+│   └── __mocks__/          # Test mocks
+├── docs/                    # Documentation
+├── public/                  # Static assets
+└── package.json
+```
+
+## File Naming Conventions
+
+### Components
+- **PascalCase** for component files: `Timer.tsx`, `TimerControls.tsx`
+- **kebab-case** for directories: `timer-controls/`, `user-settings/`
+- **index.ts** for barrel exports
+
+### Utilities and Hooks
+- **camelCase** for utility files: `formatTime.ts`, `useTimer.ts`
+- **kebab-case** for directories: `time-utils/`, `timer-hooks/`
+
+### Tests
+- **Component tests**: `Timer.test.tsx`, `TimerControls.test.tsx`
+- **Utility tests**: `formatTime.test.ts`, `useTimer.test.ts`
+- **E2E tests**: `timer-workflow.e2e.ts`
+
+## Import/Export Standards
+
+### ✅ Good: Barrel Exports
+```typescript
+// src/components/Timer/index.ts
+export { Timer } from './Timer';
+export { TimerControls } from './TimerControls';
+export { TimerDisplay } from './TimerDisplay';
+export type { TimerProps } from './Timer';
+
+// Usage
+import { Timer, TimerControls } from '@/components/Timer';
+```
+
+### ✅ Good: Absolute Imports
+```typescript
+// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/components/*": ["src/components/*"],
+      "@/utils/*": ["src/utils/*"],
+      "@/types/*": ["src/types/*"]
+    }
+  }
+}
+```
+
+### ✅ Good: Import Organization
+```typescript
+// 1. React and external libraries
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+
+// 2. Internal imports (absolute paths)
+import { Timer } from '@/components/Timer';
+import { useTimer } from '@/hooks/useTimer';
+import { formatTime } from '@/utils/time';
+
+// 3. Relative imports
+import './Timer.css';
+```
+
+## Component Structure Standards
+
+### ✅ Good: Component File Structure
+```typescript
+// Timer.tsx
+import React from 'react';
+import { TimerProps } from './Timer.types';
+import { useTimer } from '@/hooks/useTimer';
+import './Timer.css';
+
+export const Timer: React.FC<TimerProps> = ({
+  duration,
+  onComplete,
+  variant = 'work'
+}) => {
+  const { timeRemaining, isRunning, start, pause, reset } = useTimer(duration);
+
+  return (
+    <div className={`timer timer--${variant}`}>
+      {/* Component JSX */}
+    </div>
+  );
+};
+
+export default Timer;
+```
+
+### ✅ Good: Type Definitions
+```typescript
+// Timer.types.ts
+export interface TimerProps {
+  duration: number;
+  onComplete: () => void;
+  variant?: 'work' | 'break';
+  isRunning?: boolean;
+}
+
+export interface TimerState {
+  timeRemaining: number;
+  isRunning: boolean;
+  phase: 'work' | 'break';
+}
+```
+
+## Development Workflow
+
+### Git Workflow
+- **Feature branches**: `feature/timer-component`
+- **Bug fixes**: `fix/timer-accessibility`
+- **Hotfixes**: `hotfix/critical-timer-bug`
+- **Conventional commits**: `feat: add timer component`, `fix: resolve accessibility issue`
+
+### Code Review Checklist
+- [ ] Accessibility compliance (WCAG 2.2 AA)
+- [ ] Performance optimization (LCP < 2.5s)
+- [ ] Type safety (TypeScript strict mode)
+- [ ] Test coverage (80% minimum)
+- [ ] Design system compliance
+- [ ] UX excellence standards
+
+### Pre-commit Hooks
+```json
+{
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "pre-push": "npm run test:coverage"
+    }
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write",
+      "jest --bail --findRelatedTests"
+    ],
+    "*.{css,scss}": [
+      "stylelint --fix"
+    ]
+  }
+}
+```
+
+## Environment Configuration
+
+### Development Environment
+```bash
+# .env.development
+NODE_ENV=development
+API_URL=http://localhost:3001
+DATABASE_URL=postgresql://localhost:5432/pomodoro_dev
+```
+
+### Production Environment
+```bash
+# .env.production
+NODE_ENV=production
+API_URL=https://api.pomodoro.app
+DATABASE_URL=${DATABASE_URL}
+```
+
+## Documentation Standards
+
+### README Structure
+- Project overview and core principles
+- Quick start guide
+- Development setup
+- Testing instructions
+- Deployment guide
+- Contributing guidelines
+
+### Component Documentation
+- Props interface with descriptions
+- Usage examples
+- Accessibility notes
+- Performance considerations
+- Testing requirements
+
+## Quality Gates
+
+### CI/CD Pipeline
+1. **Lint and Format**: ESLint, Prettier, Stylelint
+2. **Type Check**: TypeScript compilation
+3. **Unit Tests**: Jest with 80% coverage
+4. **Integration Tests**: API and component tests
+5. **E2E Tests**: Critical user journeys
+6. **Accessibility Tests**: axe-core validation
+7. **Performance Tests**: Lighthouse CI
+8. **Security Scan**: Dependency vulnerability check
+
+### Deployment Checklist
+- [ ] All tests passing
+- [ ] Performance budgets met
+- [ ] Accessibility compliance verified
+- [ ] Security scan clean
+- [ ] Documentation updated
+- [ ] Environment variables configured

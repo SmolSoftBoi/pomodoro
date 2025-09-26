@@ -1,0 +1,103 @@
+---
+globs: *.tsx,*.jsx,*.ts,*.js,*.html,*.css
+description: Accessibility compliance rules for WCAG 2.2 AA standards
+---
+
+# Accessibility Rules
+
+## WCAG 2.2 AA Compliance Requirements
+
+### Semantic HTML Structure
+- Use semantic HTML elements (`<main>`, `<section>`, `<article>`, `<nav>`, `<header>`, `<footer>`)
+- Ensure proper heading hierarchy (h1 → h2 → h3, no skipping levels)
+- Use `<button>` for actions, `<a>` for navigation
+- Avoid `<div>` and `<span>` for interactive elements
+
+### ARIA Labels and Roles
+- Provide `aria-label` or `aria-labelledby` for all interactive elements
+- Use `aria-describedby` for additional context
+- Implement proper `role` attributes where semantic HTML isn't sufficient
+- Ensure `aria-expanded` for collapsible content
+- Use `aria-live` regions for dynamic content updates
+
+### Keyboard Navigation
+- All interactive elements must be keyboard accessible
+- Implement proper tab order (logical sequence)
+- Provide visible focus indicators (minimum 2px outline)
+- Support Escape key for modals and dropdowns
+- Use `tabindex` appropriately (0 for focusable, -1 for programmatic focus)
+
+### Color and Contrast
+- Minimum 4.5:1 contrast ratio for normal text (18px+ or 14px+ bold)
+- Minimum 3:1 contrast ratio for large text (18px+ or 14px+ bold)
+- Don't rely solely on color to convey information
+- Provide alternative indicators (icons, text, patterns)
+
+### Focus Management
+- Implement focus trapping in modals
+- Return focus to trigger element when closing modals
+- Provide skip links for main content navigation
+- Ensure focus is visible and logical
+
+### Screen Reader Support
+- Use `alt` attributes for all images (empty `alt=""` for decorative images)
+- Provide text alternatives for icons and graphics
+- Use `aria-hidden="true"` for decorative elements
+- Ensure all content is accessible to screen readers
+
+### Testing Requirements
+- Run axe-core tests in CI/CD pipeline
+- Test with actual screen readers (NVDA, JAWS, VoiceOver)
+- Validate keyboard-only navigation
+- Check color contrast with tools like WebAIM Contrast Checker
+
+## Code Examples
+
+### ✅ Good: Accessible Button
+```tsx
+<button 
+  type="button"
+  aria-label="Start 25-minute Pomodoro timer"
+  aria-describedby="timer-description"
+  className="focus:ring-2 focus:ring-blue-500"
+>
+  Start Timer
+</button>
+```
+
+### ❌ Bad: Inaccessible Button
+```tsx
+<div onClick={startTimer} className="cursor-pointer">
+  Start
+</div>
+```
+
+### ✅ Good: Accessible Form
+```tsx
+<form>
+  <label htmlFor="timer-duration">Timer Duration (minutes)</label>
+  <input 
+    id="timer-duration"
+    type="number"
+    min="1"
+    max="60"
+    aria-describedby="duration-help"
+    required
+  />
+  <div id="duration-help">Enter a value between 1 and 60 minutes</div>
+</form>
+```
+
+### ✅ Good: Accessible Modal
+```tsx
+<div 
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-title"
+  aria-describedby="modal-description"
+>
+  <h2 id="modal-title">Timer Settings</h2>
+  <p id="modal-description">Configure your Pomodoro timer preferences</p>
+  {/* Modal content */}
+</div>
+```

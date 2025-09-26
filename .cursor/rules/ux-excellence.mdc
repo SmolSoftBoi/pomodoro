@@ -1,0 +1,308 @@
+---
+globs: *.tsx,*.jsx,*.ts,*.js
+description: User experience excellence and interaction design rules
+---
+
+# UX Excellence Rules
+
+## Interaction Design Principles
+
+### User Feedback
+- Provide immediate feedback for all user actions
+- Use loading states for async operations
+- Show progress indicators for long operations
+- Display clear error messages with actionable solutions
+
+### Navigation Patterns
+- Maintain consistent navigation structure
+- Use breadcrumbs for deep navigation
+- Implement skip links for accessibility
+- Provide clear visual hierarchy
+
+### Form Design
+- Use proper labels and descriptions
+- Group related fields
+- Provide real-time validation feedback
+- Use appropriate input types and constraints
+
+## Code Examples
+
+### ✅ Good: Loading States
+```typescript
+interface TimerState {
+  isRunning: boolean;
+  isLoading: boolean;
+  error: string | null;
+}
+
+function Timer() {
+  const [state, setState] = useState<TimerState>({
+    isRunning: false,
+    isLoading: false,
+    error: null
+  });
+
+  const handleStart = async () => {
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    
+    try {
+      await startTimer();
+      setState(prev => ({ ...prev, isRunning: true, isLoading: false }));
+    } catch (error) {
+      setState(prev => ({ 
+        ...prev, 
+        isLoading: false, 
+        error: 'Failed to start timer. Please try again.' 
+      }));
+    }
+  };
+
+  return (
+    <div>
+      {state.isLoading && <div role="status" aria-live="polite">Starting timer...</div>}
+      {state.error && (
+        <div role="alert" aria-live="assertive">
+          {state.error}
+        </div>
+      )}
+      <button 
+        onClick={handleStart}
+        disabled={state.isLoading || state.isRunning}
+        aria-describedby={state.error ? 'error-message' : undefined}
+      >
+        {state.isLoading ? 'Starting...' : 'Start Timer'}
+      </button>
+    </div>
+  );
+}
+```
+
+### ✅ Good: Progressive Enhancement
+```typescript
+function TimerSettings() {
+  const [settings, setSettings] = useState(defaultSettings);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const handleChange = (field: string, value: any) => {
+    setSettings(prev => ({ ...prev, [field]: value }));
+    setIsDirty(true);
+  };
+
+  const handleSave = async () => {
+    try {
+      await saveSettings(settings);
+      setIsDirty(false);
+      // Show success feedback
+    } catch (error) {
+      // Show error feedback
+    }
+  };
+
+  return (
+    <form onSubmit={handleSave}>
+      <fieldset>
+        <legend>Timer Settings</legend>
+        
+        <div className="form-group">
+          <label htmlFor="work-duration">Work Duration (minutes)</label>
+          <input
+            id="work-duration"
+            type="number"
+            min="1"
+            max="60"
+            value={settings.workDuration}
+            onChange={(e) => handleChange('workDuration', parseInt(e.target.value))}
+            aria-describedby="work-duration-help"
+          />
+          <div id="work-duration-help">
+            Recommended: 25 minutes for optimal focus
+          </div>
+        </div>
+
+        {isDirty && (
+          <div className="form-actions">
+            <button type="submit">Save Changes</button>
+            <button type="button" onClick={() => setSettings(defaultSettings)}>
+              Reset
+            </button>
+          </div>
+        )}
+      </fieldset>
+    </form>
+  );
+}
+```
+
+### ✅ Good: Error Handling
+```typescript
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class TimerErrorBoundary extends React.Component<
+  React.PropsWithChildren<{}>,
+  ErrorBoundaryState
+> {
+  constructor(props: React.PropsWithChildren<{}>) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('Timer Error:', error, errorInfo);
+    // Log to error reporting service
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" className="error-fallback">
+          <h2>Something went wrong with the timer</h2>
+          <p>We're sorry for the inconvenience. Please try refreshing the page.</p>
+          <button onClick={() => window.location.reload()}>
+            Refresh Page
+          </button>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+```
+
+### ✅ Good: Keyboard Navigation
+```typescript
+function TimerControls() {
+  const [focusedIndex, setFocusedIndex] = useState(0);
+  const controls = ['start', 'pause', 'reset'];
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault();
+        setFocusedIndex(prev => (prev + 1) % controls.length);
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        setFocusedIndex(prev => (prev - 1 + controls.length) % controls.length);
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        // Trigger focused control
+        break;
+    }
+  };
+
+  return (
+    <div 
+      className="timer-controls"
+      onKeyDown={handleKeyDown}
+      role="toolbar"
+      aria-label="Timer controls"
+    >
+      {controls.map((control, index) => (
+        <button
+          key={control}
+          className={index === focusedIndex ? 'focused' : ''}
+          aria-pressed={index === focusedIndex}
+          tabIndex={index === focusedIndex ? 0 : -1}
+        >
+          {control}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+### ✅ Good: Responsive Design
+```typescript
+function ResponsiveTimer() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  return (
+    <div className={`timer ${isMobile ? 'timer--mobile' : 'timer--desktop'}`}>
+      <div className="timer__display">
+        <span className="timer__time">25:00</span>
+        <span className="timer__phase">Work</span>
+      </div>
+      
+      <div className={`timer__controls ${isMobile ? 'timer__controls--stacked' : ''}`}>
+        <button>Start</button>
+        <button>Pause</button>
+        <button>Reset</button>
+      </div>
+    </div>
+  );
+}
+```
+
+### ✅ Good: Micro-interactions
+```typescript
+function AnimatedButton({ children, onClick, variant = 'primary' }: ButtonProps) {
+  const [isPressed, setIsPressed] = useState(false);
+
+  return (
+    <button
+      className={`btn btn--${variant} ${isPressed ? 'btn--pressed' : ''}`}
+      onClick={onClick}
+      onMouseDown={() => setIsPressed(true)}
+      onMouseUp={() => setIsPressed(false)}
+      onMouseLeave={() => setIsPressed(false)}
+      style={{
+        transform: isPressed ? 'scale(0.95)' : 'scale(1)',
+        transition: 'transform 0.1s ease-in-out'
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+## UX Testing Requirements
+
+### User Testing Checklist
+- [ ] All interactive elements are keyboard accessible
+- [ ] Loading states provide clear feedback
+- [ ] Error messages are helpful and actionable
+- [ ] Navigation is intuitive and consistent
+- [ ] Forms provide real-time validation
+- [ ] Mobile experience is optimized
+- [ ] Performance meets Core Web Vitals targets
+
+### Usability Heuristics
+1. **Visibility of System Status**: Users should always know what's happening
+2. **Match Real World**: Use familiar language and concepts
+3. **User Control**: Users should be able to undo/redo actions
+4. **Consistency**: Follow established patterns
+5. **Error Prevention**: Prevent errors before they happen
+6. **Recognition over Recall**: Make information visible
+7. **Flexibility**: Accommodate different user preferences
+8. **Aesthetic Design**: Clean, uncluttered interface
+9. **Help Users Recognize Errors**: Clear error messages
+10. **Help and Documentation**: Provide assistance when needed
+
+## Performance UX
+- Optimize for perceived performance
+- Use skeleton screens for loading states
+- Implement progressive loading
+- Minimize layout shifts
+- Provide offline capabilities where appropriate

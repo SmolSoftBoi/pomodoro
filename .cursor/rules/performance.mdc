@@ -1,0 +1,107 @@
+---
+globs: *.tsx,*.jsx,*.ts,*.js,*.css,*.html
+description: Performance optimization rules for Core Web Vitals
+---
+
+# Performance Rules
+
+## Core Web Vitals Targets
+- **LCP (Largest Contentful Paint)**: < 2.5s
+- **FID (First Input Delay)**: < 100ms  
+- **CLS (Cumulative Layout Shift)**: < 0.1
+
+## Code Optimization Rules
+
+### Bundle Size Management
+- Keep individual bundle chunks under 250KB
+- Use dynamic imports for non-critical code
+- Implement code splitting at route level
+- Lazy load images and components below the fold
+
+### Image Optimization
+- Use modern formats (WebP, AVIF) with fallbacks
+- Implement responsive images with `srcset`
+- Lazy load images with `loading="lazy"`
+- Optimize image dimensions (serve appropriately sized images)
+
+### CSS Performance
+- Avoid CSS-in-JS for critical styles
+- Use CSS custom properties for design tokens
+- Minimize layout thrashing with `transform` and `opacity`
+- Use `will-change` sparingly and remove after animation
+
+### JavaScript Performance
+- Debounce/throttle event handlers
+- Use `requestAnimationFrame` for animations
+- Avoid synchronous operations in main thread
+- Implement virtual scrolling for large lists
+
+### React-Specific Optimizations
+- Use `React.memo()` for expensive components
+- Implement `useMemo()` and `useCallback()` judiciously
+- Avoid creating objects/functions in render
+- Use `React.lazy()` for code splitting
+
+## Code Examples
+
+### ✅ Good: Lazy Loading
+```tsx
+const TimerSettings = React.lazy(() => import('./TimerSettings'));
+
+function App() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TimerSettings />
+    </Suspense>
+  );
+}
+```
+
+### ✅ Good: Image Optimization
+```tsx
+<img
+  src="/timer-icon.webp"
+  srcSet="/timer-icon-1x.webp 1x, /timer-icon-2x.webp 2x"
+  alt="Timer icon"
+  loading="lazy"
+  width="24"
+  height="24"
+/>
+```
+
+### ✅ Good: Debounced Input
+```tsx
+const [searchTerm, setSearchTerm] = useState('');
+const debouncedSearchTerm = useMemo(
+  () => debounce((value: string) => {
+    // Perform search
+  }, 300),
+  []
+);
+```
+
+### ❌ Bad: Synchronous Heavy Operation
+```tsx
+function processLargeData(data: any[]) {
+  // This blocks the main thread
+  return data.map(item => heavyComputation(item));
+}
+```
+
+### ✅ Good: Async Processing
+```tsx
+async function processLargeData(data: any[]) {
+  // Use Web Workers or chunk processing
+  const chunks = chunkArray(data, 100);
+  const results = await Promise.all(
+    chunks.map(chunk => processChunk(chunk))
+  );
+  return results.flat();
+}
+```
+
+## Performance Testing
+- Run Lighthouse CI in every build
+- Monitor Core Web Vitals in production
+- Use React DevTools Profiler for component analysis
+- Implement performance budgets in CI/CD

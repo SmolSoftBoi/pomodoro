@@ -1,0 +1,151 @@
+---
+alwaysApply: true
+description: Constitution compliance checklist for all development work
+---
+
+# Constitution Compliance Checklist
+
+## Core Principles Verification
+
+### ✅ Accessibility Compliance (WCAG 2.2 AA)
+- [ ] Semantic HTML structure with proper heading hierarchy
+- [ ] ARIA labels and roles for all interactive elements
+- [ ] Keyboard navigation support for all functionality
+- [ ] Color contrast ratios meet standards (4.5:1 normal, 3:1 large)
+- [ ] Screen reader compatibility verified
+- [ ] Focus management implemented correctly
+- [ ] Alternative text for all images and icons
+
+### ✅ Performance Optimization
+- [ ] LCP (Largest Contentful Paint) < 2.5s
+- [ ] FID (First Input Delay) < 100ms
+- [ ] CLS (Cumulative Layout Shift) < 0.1
+- [ ] Bundle size optimized with code splitting
+- [ ] Images optimized with modern formats and lazy loading
+- [ ] CSS performance optimized (avoid layout thrashing)
+- [ ] JavaScript performance optimized (debounce/throttle)
+
+### ✅ User Experience Excellence
+- [ ] Intuitive and consistent interaction patterns
+- [ ] Clear feedback for all user actions
+- [ ] Helpful error messages with actionable solutions
+- [ ] Loading states and progress indicators
+- [ ] Responsive design across all devices
+- [ ] Motion design enhances usability
+- [ ] User testing validates major UX decisions
+
+### ✅ Type-Safe Code
+- [ ] TypeScript strict mode enabled
+- [ ] No implicit `any` types
+- [ ] Runtime validation with Zod schemas
+- [ ] API contracts with OpenAPI specifications
+- [ ] Environment variables typed and validated
+- [ ] Proper error handling with typed errors
+- [ ] Generic types for reusable components
+
+### ✅ Comprehensive Test Coverage
+- [ ] Minimum 80% code coverage achieved
+- [ ] Unit tests for business logic
+- [ ] Integration tests for API contracts
+- [ ] E2E tests for critical user journeys
+- [ ] Accessibility tests included
+- [ ] Performance tests for Core Web Vitals
+- [ ] All tests are deterministic and fast
+
+### ✅ Consistent Brand Usage
+- [ ] Design system tokens used for all styling
+- [ ] No hardcoded colors, fonts, or spacing
+- [ ] Component library enforces consistent patterns
+- [ ] Motion design follows brand guidelines
+- [ ] Design system validation automated
+- [ ] Brand compliance verified in CI/CD
+
+## Development Standards
+
+### Code Quality
+- [ ] ESLint and Prettier configured with strict rules
+- [ ] Pre-commit hooks enforce quality gates
+- [ ] All code reviewed by at least one developer
+- [ ] Documentation updated with every feature
+- [ ] No console.log statements in production code
+- [ ] Proper error handling and user feedback
+
+### Security Requirements
+- [ ] Input validation and sanitization implemented
+- [ ] Environment variables for all secrets
+- [ ] HTTPS enforced in production
+- [ ] Dependency vulnerability scanning
+- [ ] No hardcoded credentials or API keys
+- [ ] Proper authentication and authorization
+
+### Performance Standards
+- [ ] Automated testing in CI/CD pipeline
+- [ ] Performance budgets enforced
+- [ ] Core Web Vitals monitoring
+- [ ] Bundle size analysis
+- [ ] Image optimization pipeline
+- [ ] Caching strategies implemented
+
+## Quality Gates
+
+### Pre-Development
+- [ ] Feature specification reviewed
+- [ ] Accessibility requirements defined
+- [ ] Performance targets set
+- [ ] Test strategy planned
+- [ ] Design system compliance verified
+
+### During Development
+- [ ] TDD approach followed
+- [ ] Accessibility testing during development
+- [ ] Performance testing during development
+- [ ] Type safety maintained
+- [ ] Code review completed
+
+### Pre-Deployment
+- [ ] All tests passing
+- [ ] Accessibility compliance verified
+- [ ] Performance targets met
+- [ ] Security scan clean
+- [ ] Documentation updated
+- [ ] Design system compliance verified
+
+## Constitution Violations
+
+### Critical Violations (Block Deployment)
+- Accessibility non-compliance (WCAG 2.2 AA)
+- Performance below targets (LCP > 2.5s, FID > 100ms, CLS > 0.1)
+- Type safety violations (implicit any, missing types)
+- Test coverage below 80%
+- Security vulnerabilities
+- Hardcoded design values
+
+### Warning Violations (Require Fix)
+- Inconsistent brand usage
+- Poor UX patterns
+- Missing documentation
+- Code quality issues
+- Performance optimizations needed
+
+## Compliance Reporting
+
+### Daily Checklist
+- [ ] All new code follows constitution principles
+- [ ] Tests written before implementation
+- [ ] Accessibility verified
+- [ ] Performance impact assessed
+- [ ] Design system compliance checked
+
+### Weekly Review
+- [ ] Overall constitution compliance
+- [ ] Performance metrics review
+- [ ] Accessibility audit
+- [ ] Test coverage analysis
+- [ ] Design system updates
+
+### Monthly Assessment
+- [ ] Constitution effectiveness review
+- [ ] Principle updates needed
+- [ ] Process improvements identified
+- [ ] Team training needs
+- [ ] Tool and automation updates

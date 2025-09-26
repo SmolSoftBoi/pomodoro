@@ -1,0 +1,246 @@
+---
+globs: *.test.ts,*.test.tsx,*.spec.ts,*.spec.tsx,*.test.js,*.test.jsx
+description: Testing standards for 80% coverage and comprehensive testing
+---
+
+# Testing Rules
+
+## Coverage Requirements
+- **Minimum 80% code coverage** across all modules
+- **100% coverage** for critical business logic
+- **Accessibility tests** for all UI components
+- **Performance tests** for Core Web Vitals
+- **Integration tests** for API contracts
+
+## Test Pyramid Structure
+
+### Unit Tests (70% of tests)
+- Test individual functions and components in isolation
+- Mock external dependencies
+- Focus on business logic and edge cases
+- Fast execution (< 100ms per test)
+
+### Integration Tests (20% of tests)
+- Test component interactions
+- Test API endpoints with real data
+- Test database operations
+- Test third-party integrations
+
+### End-to-End Tests (10% of tests)
+- Test complete user journeys
+- Test critical business flows
+- Test cross-browser compatibility
+- Test accessibility workflows
+
+## Testing Standards
+
+### Test Naming Convention
+```typescript
+// describe('ComponentName', () => {
+//   describe('when condition', () => {
+//     it('should expected behavior', () => {
+//       // test implementation
+//     });
+//   });
+// });
+```
+
+### Test Structure (AAA Pattern)
+```typescript
+it('should start timer when start button is clicked', () => {
+  // Arrange
+  const mockOnStart = jest.fn();
+  render(<Timer onStart={mockOnStart} />);
+  
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: /start/i }));
+  
+  // Assert
+  expect(mockOnStart).toHaveBeenCalledTimes(1);
+});
+```
+
+## Code Examples
+
+### ✅ Good: Unit Test
+```typescript
+import { formatTime, parseTime } from '../utils/time';
+
+describe('formatTime', () => {
+  it('should format seconds as MM:SS', () => {
+    expect(formatTime(125)).toBe('02:05');
+    expect(formatTime(0)).toBe('00:00');
+    expect(formatTime(3661)).toBe('61:01');
+  });
+
+  it('should handle negative values', () => {
+    expect(formatTime(-5)).toBe('00:00');
+  });
+});
+```
+
+### ✅ Good: Component Test
+```typescript
+import { render, screen, fireEvent } from '@testing-library/react';
+import { Timer } from '../Timer';
+
+describe('Timer', () => {
+  it('should display remaining time', () => {
+    render(<Timer duration={1500} />);
+    expect(screen.getByText('25:00')).toBeInTheDocument();
+  });
+
+  it('should start timer when start button is clicked', () => {
+    const mockOnStart = jest.fn();
+    render(<Timer onStart={mockOnStart} />);
+    
+    fireEvent.click(screen.getByRole('button', { name: /start/i }));
+    expect(mockOnStart).toHaveBeenCalled();
+  });
+});
+```
+
+### ✅ Good: Accessibility Test
+```typescript
+import { axe, toHaveNoViolations } from 'jest-axe';
+import { render } from '@testing-library/react';
+import { Timer } from '../Timer';
+
+expect.extend(toHaveNoViolations);
+
+describe('Timer Accessibility', () => {
+  it('should not have accessibility violations', async () => {
+    const { container } = render(<Timer duration={1500} />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it('should be keyboard navigable', () => {
+    render(<Timer duration={1500} />);
+    
+    const startButton = screen.getByRole('button', { name: /start/i });
+    startButton.focus();
+    expect(startButton).toHaveFocus();
+    
+    fireEvent.keyDown(startButton, { key: 'Enter' });
+    // Test keyboard interaction
+  });
+});
+```
+
+### ✅ Good: Performance Test
+```typescript
+import { render } from '@testing-library/react';
+import { Timer } from '../Timer';
+
+describe('Timer Performance', () => {
+  it('should render within performance budget', () => {
+    const start = performance.now();
+    render(<Timer duration={1500} />);
+    const end = performance.now();
+    
+    expect(end - start).toBeLessThan(100); // 100ms budget
+  });
+
+  it('should not cause layout shift', () => {
+    const { container } = render(<Timer duration={1500} />);
+    const initialLayout = container.getBoundingClientRect();
+    
+    // Trigger state change
+    fireEvent.click(screen.getByRole('button', { name: /start/i }));
+    
+    const finalLayout = container.getBoundingClientRect();
+    expect(finalLayout.width).toBe(initialLayout.width);
+    expect(finalLayout.height).toBe(initialLayout.height);
+  });
+});
+```
+
+### ✅ Good: Integration Test
+```typescript
+import { render, screen, waitFor } from '@testing-library/react';
+import { rest } from 'msw';
+import { setupServer } from 'msw/node';
+import { TimerApp } from '../TimerApp';
+
+const server = setupServer(
+  rest.get('/api/timer-config', (req, res, ctx) => {
+    return res(ctx.json({
+      duration: 25,
+      shortBreak: 5,
+      longBreak: 15
+    }));
+  })
+);
+
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+describe('TimerApp Integration', () => {
+  it('should load timer configuration from API', async () => {
+    render(<TimerApp />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('25:00')).toBeInTheDocument();
+    });
+  });
+});
+```
+
+## Test Utilities
+
+### Custom Render Function
+```typescript
+import { render, RenderOptions } from '@testing-library/react';
+import { ThemeProvider } from '../ThemeProvider';
+
+const AllTheProviders = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <ThemeProvider>
+      {children}
+    </ThemeProvider>
+  );
+};
+
+const customRender = (ui: React.ReactElement, options?: RenderOptions) =>
+  render(ui, { wrapper: AllTheProviders, ...options });
+
+export * from '@testing-library/react';
+export { customRender as render };
+```
+
+### Mock Data Factory
+```typescript
+import { faker } from '@faker-js/faker';
+
+export const createMockTimerConfig = (overrides = {}) => ({
+  duration: faker.number.int({ min: 1, max: 60 }),
+  shortBreak: faker.number.int({ min: 1, max: 30 }),
+  longBreak: faker.number.int({ min: 1, max: 60 }),
+  autoStart: faker.datatype.boolean(),
+  ...overrides
+});
+```
+
+## Coverage Configuration
+```json
+{
+  "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.d.ts",
+      "!src/**/*.stories.{ts,tsx}",
+      "!src/**/index.{ts,tsx}"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    }
+  }
+}
+```
